@@ -1,0 +1,16 @@
+# Files in the repo that Cloudflare should not serve (gitignore syntax).
+.git
+.github
+.claude
+node_modules
+tests
+*.log
+wrangler.jsonc
+.assetsignore
+.gitignore
+.nojekyll
+README.md
+sample.png
+.wrangler
+.env*
+.dev.vars*

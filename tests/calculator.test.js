@@ -310,3 +310,37 @@ describe('formatDollars', () => {
     test('zero', () => assert.equal(formatDollars(0), '$0'));
     test('rounds to whole dollars by default', () => assert.equal(formatDollars(1234.6), '$1,235'));
 });
+
+describe('Cloudflare deploy config', () => {
+    const root = path.join(__dirname, '..');
+    const jsonc = fs.readFileSync(path.join(root, 'wrangler.jsonc'), 'utf8');
+    const config = JSON.parse(jsonc.replace(/^\s*\/\/.*$/gm, ''));
+    const ignore = fs.readFileSync(path.join(root, '.assetsignore'), 'utf8')
+        .split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+
+    test('names the existing Worker so builds deploy to it', () => {
+        assert.equal(config.name, '401kcalculator');
+    });
+
+    test('declares an assets directory (no Worker script needed)', () => {
+        assert.equal(config.assets.directory, '.');
+        assert.equal(config.main, undefined);
+        assert.match(config.compatibility_date, /^\d{4}-\d{2}-\d{2}$/);
+    });
+
+    test('assets directory contains the site entry point', () => {
+        assert.ok(fs.existsSync(path.join(root, config.assets.directory, 'index.html')));
+    });
+
+    test('repo internals are not published', () => {
+        for (const p of ['.git', 'tests', '*.log', 'wrangler.jsonc', '.assetsignore', '.env*', '.dev.vars*']) {
+            assert.ok(ignore.includes(p), `.assetsignore should list ${p}`);
+        }
+    });
+
+    test('site pages and scripts are not ignored', () => {
+        for (const f of ['index.html', 'terms.html', 'privacy.html', 'app.js', 'calculator.js', 'styles.css']) {
+            assert.ok(!ignore.includes(f), `${f} must be served`);
+        }
+    });
+});
