@@ -4,3 +4,7 @@
 !.dev.vars.example
 .env*
 !.env.example
+
+# build logs
+*.log
+node_modules/
